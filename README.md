@@ -1,137 +1,32 @@
 # PreventiHome
 
-> Aplicación Android para la gestión de citas, consultas y planes de ejercicio entre pacientes y fisioterapeutas.
+**English** · [Español](README.es.md) · [📄 View technical documentation](docs/DOCUMENTATION.md)
 
-Proyecto individual desarrollado para la materia **Desarrollo de Aplicaciones** (UDLAP). PreventiHome digitaliza el seguimiento de tratamientos de fisioterapia: los pacientes agendan citas y siguen sus ejercicios, los fisioterapeutas gestionan consultas y prescriben rutinas, y los administradores supervisan el sistema.
+PreventiHome is an Android app for home physiotherapy. It connects three roles: the patient books appointments and follows their exercises, the physiotherapist handles appointments and creates consultations, and the admin manages users.
 
----
+Individual academic project for the Mobile App Development course, UDLAP (March – May 2026).
 
-## Demo
+![Sign in, patient home and exercises](docs/screenshots/01.webp)
 
-<!-- Agrega aquí capturas de cada rol, por ejemplo: -->
-| Login | Home Paciente | Home Fisio | Panel Admin |
-|-------|---------------|------------|--------------|
-| ![login](screenshots/login.png) | ![paciente](screenshots/paciente_home.png) | ![fisio](screenshots/fisio_home.png) | ![admin](screenshots/admin.png) |
+![Pending appointments, physiotherapist panel and admin panel](docs/screenshots/02.webp)
 
----
+## Tech stack
 
-## Roles y funcionalidades
+Kotlin · MVVM · Hilt · Coroutines + StateFlow · Firebase Authentication (email and Google) · Cloud Firestore · Biometric · Navigation Component · ViewBinding · Coil
 
-### Paciente
-- Agendar citas con un fisioterapeuta (`AgendarCitaFragment`)
-- Ver historial de citas y consultas (`MisCitasFragment`, `HistorialFragment`)
-- Ver detalle de cada consulta (`DetalleConsultaFragment`)
-- Seguir ejercicios asignados con series, repeticiones y nivel de dificultad (`EjerciciosFragment`, `EjercicioDetalleFragment`)
-- Registrar y visualizar su progreso (`ProgresoViewModel`)
-- Gestionar su perfil (`PerfilFragment`)
+## How to run it
 
-### Fisioterapeuta
-- Ver panel de inicio con resumen de actividad (`FisioHomeFragment`)
-- Gestionar citas asignadas (`CitasFisioFragment`)
-- Crear consultas a partir de una cita, con diagnóstico y patología (`CrearConsultaFragment`)
-- Ver historial de pacientes atendidos (`HistorialFisioFragment`)
-- Ver el listado de sus pacientes (`PacienteAdapter`)
+1. Open the project in Android Studio.
+2. Create a Firebase project, register the app with the package `com.example.preventihome` and put your `google-services.json` in `app/`.
+3. Turn on **Authentication** (email/password and Google) and **Cloud Firestore**.
+4. Sync Gradle and run the app on an emulator or phone (Android 8 or later).
 
-### Administrador
-- Gestión de usuarios del sistema (`AdminFragment`, `UsuarioAdminAdapter`)
+How to create the accounts for each role and the test data: [technical documentation](docs/DOCUMENTATION.md).
+
+## Author
+
+- **Santiago Barroso:** full development of the app. · [Portfolio](https://santiagobarroso-code.github.io/projects/preventihome)
 
 ---
 
-## Arquitectura
-
-```
-UI (Fragments)
-     ↕
-ViewModel (MVVM + Lifecycle)
-     ↕
-Repository (capa de dominio)
-     ↕
-Remote Source (Firebase Auth / Firestore)
-```
-
-- **Patrón:** MVVM con separación clara entre `ui/`, `viewmodel/`, `domain/model/` y `data/repository/`
-- **Inyección de dependencias:** Hilt (`AppModule`)
-- **Persistencia y backend:** Firebase (sin servidor propio)
-
----
-
-## Stack Tecnológico
-
-| Tecnología | Uso |
-|---|---|
-| Kotlin | Lenguaje principal |
-| Android Studio (Gradle Kotlin DSL) | Entorno de desarrollo |
-| Hilt | Inyección de dependencias |
-| Firebase Auth | Autenticación (incluye Google Sign-In) |
-| Cloud Firestore | Base de datos en tiempo real |
-| Firebase Storage | Almacenamiento de imágenes/archivos |
-| Firebase Cloud Messaging | Notificaciones push |
-| Firebase Analytics | Métricas de uso |
-| Biometric (androidx.biometric) | Autenticación biométrica |
-| Navigation Component | Navegación entre fragments |
-| ViewBinding | Acceso a vistas sin `findViewById` |
-
----
-
-## Modelo de Datos
-
-```
-User        → uid, email, nombre, rol ("paciente" | "fisio" | "admin")
-Cita        → id, pacienteId, pacienteNombre, pacienteEmail, fisioId,
-               fechaCita, motivo, estado ("pendiente" | "atendida" | "cancelada"),
-               consultaId, creadaEn
-Consulta    → (generada a partir de una Cita atendida por el fisio)
-Ejercicio   → id, nombre, descripcion, zona, tipo, dificultad,
-               series, repeticiones, imagenUrl, activo
-Progreso    → (seguimiento del paciente sobre sus ejercicios asignados)
-```
-
----
-
-## Estructura del Proyecto
-
-```
-PreventiHome/
-└── app/src/main/java/com/example/preventihome/
-    ├── ui/
-    │   ├── auth/          # Login y registro
-    │   ├── patient/       # Pantallas del rol paciente
-    │   ├── physio/         # Pantallas del rol fisioterapeuta
-    │   ├── admin/          # Pantallas del rol administrador
-    │   └── MainActivity.kt
-    ├── viewmodel/          # ViewModels por dominio (Auth, Cita, Consulta, Ejercicio, Progreso, Admin, Perfil)
-    ├── domain/model/       # Modelos de dominio (User, Cita, Consulta, Ejercicio, Progreso)
-    ├── data/
-    │   ├── repository/    # Lógica de acceso a datos por dominio
-    │   └── remote/         # Fuentes remotas (FirebaseAuthSource, FirestoreSource)
-    ├── di/                 # Módulo de Hilt
-    └── utils/              # Utilidades (ej. Prefs)
-```
-
----
-
-## Instalación y Configuración
-
-**1.** Clona el repositorio:
-```bash
-git clone https://github.com/santiagobarroso-code/PreventiHome.git
-```
-
-**2.** Abre la carpeta del proyecto en Android Studio.
-
-**3.** Descarga tu propio `google-services.json` desde [Firebase Console](https://console.firebase.google.com/) (crea un proyecto y registra la app con el applicationId `com.example.preventihome`) y colócalo en `app/`.
-
-**4.** Habilita en Firebase Console:
-- Authentication → Email/Password y Google Sign-In
-- Cloud Firestore
-- Storage
-- Cloud Messaging
-
-**5.** Sincroniza Gradle y ejecuta la app en un emulador o dispositivo (minSdk 26).
-
----
-
-## Notas
-
-- Proyecto desarrollado de forma individual para la materia Desarrollo de Aplicaciones (UDLAP).
-- No incluye backend propio: toda la lógica de datos vive en Firebase.
+© 2026 Santiago Barroso. All rights reserved. This code is shared only as a work sample.
